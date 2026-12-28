@@ -306,7 +306,12 @@ async function connectWatch(){
       rsc.addEventListener('characteristicvaluechanged', e => {
         const v = e.target.value;
         S.watch.speed = v.getUint16(1, true) / 256 * 3.6;
-        S.watch.cad = v.getUint8(3);
+        // Running Speed and Cadence sends cadence in its own unit: some watches send steps per minute,
+        // others strides per minute (one foot only), which is half. Treat an impossibly low running
+        // value as strides and double it, so the app shows steps per minute like the watch face.
+        const raw = v.getUint8(3), kmh = S.watch.speed;
+        S.watch.cadRaw = raw;
+        S.watch.cad = !raw ? null : (raw < 120 && kmh > 6) ? raw*2 : raw;
         S.watch.last = performance.now();
       });
       await rsc.startNotifications(); got++;
@@ -411,7 +416,8 @@ function hud(v){
   $('hHr').textContent = hr || '–';
   $('hHr').style.color = z ? z[3] : '';
   $('hZone').textContent = z ? '· '+z[2] : '';
-  $('hCad').textContent = S.watch.cad || '–';
+  if(S.watch.cad) S.cadS = S.cadS ? S.cadS + (S.watch.cad - S.cadS)*.35 : S.watch.cad; else S.cadS = 0;
+  $('hCad').textContent = S.cadS ? Math.round(S.cadS) : '–';
   $('manSpd').textContent = S.manual.toFixed(1)+' km/h';
   $('incTxt').textContent = S.inc+'% incline';
   $('factorTxt').textContent = S.factor !== 1 ? 'Watch pace × '+S.factor.toFixed(3) : '';
@@ -917,7 +923,7 @@ const world = (() => {
       if(!W || !H) return;
       clock += dt; skyU.time.value = clock; wU.time.value = clock;
       if(!reduce) waterN.offset.set(clock*.004, clock*.0025);
-      if(v > 0 && S.running && !reduce) phase += dt * (S.watch.cad || (150 + v*2.2)) / 60 * Math.PI;
+      if(v > 0 && S.running && !reduce) phase += dt * (S.cadS || (150 + v*2.2)) / 60 * Math.PI;
       const a = at(S.dist);
       runner.position.copy(a.p).add(a.n.clone().multiplyScalar(-1.6)); runner.position.y = .02;
       runner.lookAt(runner.position.clone().add(a.t)); pose(v, clock);
