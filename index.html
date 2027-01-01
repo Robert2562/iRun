@@ -103,11 +103,21 @@ main{display:block;min-height:0}
 aside{border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:26px;max-width:1280px;margin:0 auto;padding:22px 16px 48px}
 @media(max-width:700px){.hud{grid-template-columns:1.25fr 1fr 1fr}.hud div{padding:7px 12px 8px}.hud .main .num{font-size:52px}.hud .num,.hud .num.small{font-size:31px}.hud label{font-size:12px}#wtxt{max-width:112px;display:inline-block;vertical-align:middle}.src{max-width:250px;gap:6px}#map{width:84px;height:84px}}
 @media(max-height:480px) and (orientation:landscape){.view{min-height:320px}.hud div{padding:5px 12px 6px}.hud .main .num{font-size:40px}.hud .num,.hud .num.small{font-size:28px}.act button{min-height:44px}.dock{gap:6px}#map{width:78px;height:78px}.step b{font-size:20px}.zones{margin-top:2px}}
+
+.sport{display:inline-flex;margin-left:12px;vertical-align:6px;border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.25);background:rgba(14,14,20,.62);font:600 16px Barlow,system-ui,sans-serif}
+.sport button{border:0;border-radius:0;background:none;min-height:44px;padding:0 16px;color:#e6e1d8}.sport button[aria-pressed=true]{background:#f4ead8;color:#14130f}
+.logo{display:flex;align-items:center;flex-wrap:wrap}
+.spd{display:none;align-items:center;gap:8px}.ride .spd{display:flex}.ride .spd button{min-width:64px;min-height:56px;font-size:28px;font-weight:700;padding:0}.spd label{display:flex;flex-direction:column;align-items:center;color:#cfc8bc;font-size:12px;text-shadow:0 1px 6px rgba(0,0,0,.8)}
+.spd input{width:92px;min-height:44px;text-align:center;font:700 26px "Barlow Condensed",sans-serif;background:rgba(14,14,20,.7);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:0}
+.ride .runonly{display:none!important}
+.ride .act{flex-wrap:wrap}.ride .act .pri{flex:1 1 90px}
+@media(max-width:700px){.sport{margin-left:0;font-size:15px}.logo{flex-direction:column;align-items:flex-start;gap:6px}#map{top:calc(max(12px,env(safe-area-inset-top)) + 98px)!important}.ride .spd{flex:1 0 100%;order:-1;justify-content:center}.ride .spd button{min-height:50px}.ride .spd button{flex:1}}
+@media(max-height:480px) and (orientation:landscape){.ride .spd button{min-height:44px;min-width:56px}.ride .act .pri{max-width:200px}}
 </style>
 </head>
 <body>
 <header>
-  <h1>iRun <small>City loop, 5 km</small></h1>
+  <div class="logo"><h1>iRun <small>City loop, 5 km</small></h1><div class="sport" role="group" aria-label="Activity"><button id="bRun" aria-pressed="true">Run</button><button id="bRide" aria-pressed="false">Ride</button></div></div>
   <div class="src">
     <span><span class="dot" id="wdot"></span> <span id="wtxt">Watch not connected</span></span>
     <button id="bConnect" class="pri">Connect watch</button>
@@ -124,20 +134,20 @@ aside{border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1
       <div class="dock">
         <div style="position:relative"><div class="step" id="stepBox"><b id="stepName">Free run</b><div id="stepInfo">Press Start when the belt is moving</div></div><div class="pchip" id="pchip"></div></div>
     <div class="hud">
-      <div class="main"><label>Pace /km</label><span class="num" id="hPace">–:––</span></div>
-      <div><label>Speed km/h</label><span class="num" id="hSpeed">0.0</span></div>
+      <div class="main"><label id="lMain">Pace /km</label><span class="num" id="hPace">–:––</span></div>
+      <div><label id="lSpeed">Speed km/h</label><span class="num" id="hSpeed">0.0</span></div>
       <div><label>Distance km</label><span class="num" id="hDist">0.00</span></div>
       <div><label>Time</label><span class="num" id="hTime">0:00</span></div>
       <div><label>Heart rate <span id="hZone"></span></label><span class="num" id="hHr">–</span><span class="zones" id="zBar"><i></i><i></i><i></i><i></i><i></i></span></div>
-      <div><label>Cadence spm</label><span class="num small" id="hCad">–</span></div>
+      <div><label id="lCad">Cadence spm</label><span class="num small" id="hCad">–</span></div>
     </div>
-        <div class="act"><button class="pri" id="bStart">Start</button><button id="bCam">Camera: Behind</button><button id="bFinish">Finish</button></div>
+        <div class="act"><button class="pri" id="bStart">Start</button><div class="spd"><button id="rDn" aria-label="Slower">−</button><label>Bike speed km/h<input id="rSpd" inputmode="decimal" aria-label="Bike speed in km/h"></label><button id="rUp" aria-label="Faster">+</button></div><button id="bCam">Camera: Behind</button><button id="bFinish">Finish</button></div>
       </div>
     </div>
     <div class="ctl">
-      <div class="grp" title="Manual speed, used when no watch is sending pace"><button id="sDn" aria-label="Speed down">−</button><span id="manSpd">10.0 km/h</span><button id="sUp" aria-label="Speed up">+</button></div>
-      <div class="grp"><button id="iDn" aria-label="Incline down">−</button><span id="incTxt">1% incline</span><button id="iUp" aria-label="Incline up">+</button></div>
-      <button id="bMatch">Match treadmill</button>
+      <div class="grp runonly" title="Manual speed, used when no watch is sending pace"><button id="sDn" aria-label="Speed down">−</button><span id="manSpd">10.0 km/h</span><button id="sUp" aria-label="Speed up">+</button></div>
+      <div class="grp runonly"><button id="iDn" aria-label="Incline down">−</button><span id="incTxt">1% incline</span><button id="iUp" aria-label="Incline up">+</button></div>
+      <button id="bMatch" class="runonly">Match treadmill</button>
       <select id="pacerSel" aria-label="Ghost pacer" style="width:auto"><option value="0">Pacer off</option><option value="16">Pacer: Kazan goal 3:45/km</option><option value="13.7">Pacer: HM anchor 4:22/km</option><option value="14.5">Pacer: 10K anchor 4:08/km</option><option value="step">Pacer: workout target</option></select>
       <select id="lightSel" aria-label="Lighting" style="width:auto"><option value="auto">Light: auto (clock)</option><option value="day">Light: day</option><option value="sunset">Light: sunset</option><option value="night">Light: night</option></select>
       <select id="wxSel" aria-label="Weather" style="width:auto"><option value="clear">Weather: clear</option><option value="cloudy">Weather: cloudy</option><option value="rain">Weather: rain</option><option value="snow">Weather: snow</option></select>
@@ -151,7 +161,7 @@ aside{border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1
       <h2>Workout</h2>
       <select id="wSel" aria-label="Workout"></select>
       <ol id="steps"></ol>
-      <p class="note">Kazan goal pace 3:45/km · 16.0 km/h (goal only, not a training target)</p>
+      <p class="note runonly">Kazan goal pace 3:45/km · 16.0 km/h (goal only, not a training target)</p>
     </div>
     <details>
       <summary>Add your own workout</summary>
@@ -163,15 +173,15 @@ aside{border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1
       <button id="cSave">Save workout</button>
     </details>
     <div>
-      <h2>This run</h2>
+      <h2 id="hThis">This run</h2>
       <canvas id="chart" aria-label="Speed and heart rate over this run"></canvas>
       <p class="note"><span style="color:#f4ead8">━ speed</span> &nbsp; <span style="color:#e8452c">━ heart rate</span></p>
       <div class="runs" id="splits"><span class="note">Km splits appear here.</span></div>
     </div>
     <div>
-      <h2>Recent runs</h2>
-      <div class="runs" id="runs"><span class="note">No runs saved yet.</span></div>
-      <p class="note">Your watch records the official run to Garmin Connect. This list stays in this browser only.</p>
+      <h2>Recent activities</h2>
+      <div class="runs" id="runs"><span class="note">Nothing saved yet.</span></div>
+      <p class="note">Runs recorded on your watch go to Garmin Connect. This list stays in this browser only.</p>
     </div>
   </aside>
 </main>
@@ -200,7 +210,7 @@ aside{border:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1
 <dialog id="dMsg"><h2 id="msgT"></h2><p id="msgB"></p><div class="row"><button class="pri" id="msgOk">OK</button></div></dialog>
 
 <script src="three.min.js"></script>
-<script src="assets.js?v=4"></script>
+<script src="assets.js?v=5"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -250,14 +260,22 @@ function parseWorkout(text){
 
 /* ---------- state ---------- */
 const S = {
+  sport: store.get('sport', 'run') === 'ride' ? 'ride' : 'run', bike: store.get('bike', 25),
   running:false, t:0, dist:0, manual:store.get('manual',10), inc:1, factor:store.get('factor',1),
   watch:{speed:null, hr:null, cad:null, last:0, name:''}, demo:false,
   steps:[], si:0, stepT:0, stepD:0, hrSum:0, hrN:0, wName:'Free run',
   pacerMode:'0', pacer:0, gd:0, splits:[], lastKmT:0, samples:[], lastSample:0, voice:store.get('voice', false), lastHrSay:0
 };
 const custom = store.get('custom', []);
+const riding = () => S.sport === 'ride';
+const RIDES = [
+  ['Easy spin 45 min (sample)', '45min @24 #Easy spin'],
+  ['5 × 4 min (sample)', '10min @22 #Warm-up\n5x 4min @32 #Hard | 3min @20 #Easy\n10min @20 #Cool-down'],
+  ['Steady 60 min (sample)', '10min @22 #Warm-up\n40min @28 #Steady\n10min @20 #Cool-down']
+];
 
 function speedNow(){
+  if(riding()) return S.bike;
   if(S.watch.speed != null && performance.now() - S.watch.last < 5000) return S.watch.speed * S.factor;
   return S.manual;
 }
@@ -267,14 +285,14 @@ const zoneOf = hr => ZONES.find(z => hr >= z[0] && hr <= z[1]);
 
 /* ---------- workout UI ---------- */
 function fillSelect(){
-  const opts = [['Free run','']].concat(LIB, custom.map(c => [c[0]+' (yours)', c[1]]));
+  const opts = [[riding() ? 'Free ride' : 'Free run','']].concat(riding() ? RIDES : LIB, custom.filter(c => (c[2] || 'run') === S.sport).map(c => [c[0]+' (yours)', c[1]]));
   $('wSel').innerHTML = opts.map((o,i) => `<option value="${i}">${esc(o[0])}</option>`).join('');
   $('wSel')._opts = opts;
 }
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function stepTarget(st){
   const a = [];
-  if(st.speed) a.push(st.speed.toFixed(1)+' km/h · '+fmtPace(st.speed)+'/km');
+  if(st.speed) a.push(st.speed.toFixed(1)+' km/h'+(riding() ? '' : ' · '+fmtPace(st.speed)+'/km'));
   if(st.hrMax) a.push('HR under '+st.hrMax);
   if(st.inc != null) a.push(st.inc+'% incline');
   return a.join(' · ') || 'Your call';
@@ -293,8 +311,8 @@ function drawSteps(){
 function updateStep(){
   const st = S.steps[S.si];
   if(!st){
-    $('stepName').textContent = S.steps.length ? 'Workout done' : 'Free run';
-    $('stepInfo').textContent = S.steps.length ? 'Cool down and press Finish' : (S.running ? 'Run as you like' : 'Press Start when the belt is moving');
+    $('stepName').textContent = S.steps.length ? 'Workout done' : riding() ? 'Free ride' : 'Free run';
+    $('stepInfo').textContent = S.steps.length ? 'Cool down and press Finish' : riding() ? (S.running ? 'Match the speed to your bike' : 'Set your bike speed, then press Start') : (S.running ? 'Run as you like' : 'Press Start when the belt is moving');
     return;
   }
   const left = st.t ? fmtT(st.t - S.stepT)+' left' : ((st.d - S.stepD)/1000).toFixed(2)+' km left';
@@ -374,9 +392,8 @@ function demoTick(){
   const st = S.steps[S.si];
   const target = st && st.speed ? st.speed : 11;
   const raw = target / 1.03 + (Math.random()-.5)*.3;  // wrist reads a little slow, as in real life
-  S.watch.speed = raw; S.watch.last = performance.now();
-  S.watch.cad = Math.round(150 + target*2.2 + (Math.random()-.5)*4);
-  const hrTarget = 60 + target*8.2 + S.t/120;
+  if(riding()){ S.watch.speed = S.watch.cad = null } else { S.watch.speed = raw; S.watch.last = performance.now(); S.watch.cad = Math.round(150 + target*2.2 + (Math.random()-.5)*4) }
+  const hrTarget = riding() ? 70 + S.bike*2.7 : 60 + target*8.2 + S.t/120;
   S.watch.hr = Math.round((S.watch.hr || 95) + (hrTarget - (S.watch.hr || 95))*.05 + (Math.random()-.5)*2);
 }
 
@@ -389,7 +406,7 @@ const sayPace = sec => { sec = Math.round(sec); return Math.floor(sec/60)+' '+St
 function drawSplits(){
   if(!S.splits.length){ $('splits').innerHTML = '<span class="note">Km splits appear here.</span>'; return }
   const best = Math.min(...S.splits);
-  $('splits').innerHTML = S.splits.map((t, i) => `<div><span>Km ${i+1}</span><span${t === best ? ' style="color:#5fbf7a"' : ''}>${fmtT(t)}/km · ${(3600/t).toFixed(1)} km/h</span></div>`).reverse().join('');
+  $('splits').innerHTML = S.splits.map((t, i) => `<div><span>Km ${i+1}</span><span${t === best ? ' style="color:#5fbf7a"' : ''}>${riding() ? '' : fmtT(t)+'/km · '}${(3600/t).toFixed(1)} km/h</span></div>`).reverse().join('');
 }
 function drawChart(){
   const c = $('chart'), r = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight, g = c.getContext('2d');
@@ -407,7 +424,7 @@ function drawChart(){
 /* ---------- run loop ---------- */
 let lastT = performance.now(), bannerTimer = 0;
 function tick(now){
-  const dt = Math.min(.25, (now - lastT)/1000); lastT = now;
+  const dt = Math.max(0, Math.min(.25, (now - lastT)/1000)); lastT = now;
   const v = speedNow();
   if(S.running && v > 0){
     S.t += dt; S.dist += v/3.6*dt;
@@ -417,7 +434,7 @@ function tick(now){
     if(S.pacer) S.gd += S.pacer/3.6*dt;
     if(Math.floor(S.dist/1000) > S.splits.length){
       const sp = S.t - S.lastKmT; S.splits.push(sp); S.lastKmT = S.t; drawSplits(); beep(1200, .2);
-      say(`Kilometre ${S.splits.length}. ${sayPace(sp)} pace.` + (S.watch.hr ? ` Heart rate ${S.watch.hr}.` : ''));
+      if(!riding() || S.splits.length % 5 === 0) say((riding() ? `${S.splits.length} kilometres. Average ${(S.dist/S.t*3.6).toFixed(0)} kilometres an hour.` : `Kilometre ${S.splits.length}. ${sayPace(sp)} pace.`) + (S.watch.hr ? ` Heart rate ${S.watch.hr}.` : ''));
     }
     if(S.t - S.lastSample >= 5){ S.lastSample = S.t; S.samples.push({t: S.t, v, hr: S.watch.hr || null}); if(S.samples.length > 2000) S.samples.splice(0, 2); drawChart() }
     const st = S.steps[S.si];
@@ -447,8 +464,8 @@ function drawMap(v){
   g.fillStyle = '#fff'; g.font = '700 '+Math.round(w*.2)+'px "Barlow Condensed", sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('LAP '+(Math.floor(S.dist/5000) + 1), w/2, w/2);
 }
 function hud(v){
-  $('hPace').textContent = fmtPace(v);
-  $('hSpeed').textContent = v.toFixed(1);
+  $('hPace').textContent = riding() ? v.toFixed(1) : fmtPace(v);
+  $('hSpeed').textContent = riding() ? (S.t > 1 ? (S.dist/S.t*3.6).toFixed(1) : '–') : v.toFixed(1);
   $('hDist').textContent = (S.dist/1000).toFixed(2);
   $('hTime').textContent = fmtT(S.t);
   const hr = S.watch.hr, z = hr && zoneOf(hr);
@@ -457,22 +474,23 @@ function hud(v){
   $('hZone').textContent = z ? '· '+z[2] : '';
   [...$('zBar').children].forEach((e, i) => e.style.background = z && i <= ZONES.indexOf(z) ? z[3] : '');
   if(world.route){ document.documentElement.style.setProperty('--line-c', world.paceColor(v)); drawMap(v) }
-  if(S.watch.cad) S.cadS = S.cadS ? S.cadS + (S.watch.cad - S.cadS)*.35 : S.watch.cad; else S.cadS = 0;
-  $('hCad').textContent = S.cadS ? Math.round(S.cadS) : '–';
+  if(S.watch.cad && !riding()) S.cadS = S.cadS ? S.cadS + (S.watch.cad - S.cadS)*.35 : S.watch.cad; else S.cadS = 0;
+  $('hCad').textContent = riding() ? Math.floor(S.dist/5000) + 1 : S.cadS ? Math.round(S.cadS) : '–';
+  if(document.activeElement !== $('rSpd')) $('rSpd').value = S.bike.toFixed(1);
   $('manSpd').textContent = S.manual.toFixed(1)+' km/h';
   $('incTxt').textContent = S.inc+'% incline';
   $('factorTxt').textContent = S.factor !== 1 ? 'Watch pace × '+S.factor.toFixed(3) : '';
-  $('bStart').textContent = S.running ? 'Pause' : (S.t ? 'Resume' : 'Start');
+  $('bFinish').disabled = false; $('bStart').textContent = S.running ? 'Pause' : (S.t ? 'Resume' : 'Start');
   updateStep();
   const st = S.steps[S.si], b = $('banner');
   let text = '', cls = '';
   if(S.running && st && st.hrMax && hr > st.hrMax){ text = 'HR '+hr+' is above '+st.hrMax+'. Ease off.'; cls = 'bad'; if(S.t - S.lastHrSay > 45){ S.lastHrSay = S.t; say(`Heart rate ${hr}. Ease off.`) } }
-  else if(S.running && st && st.speed && Math.abs(v - st.speed) > .3){ text = 'Set treadmill to '+st.speed.toFixed(1)+' km/h'; cls = 'hint' }
+  else if(S.running && st && st.speed && Math.abs(v - st.speed) > (riding() ? 1 : .3)){ text = (riding() ? 'Target ' : 'Set treadmill to ')+st.speed.toFixed(1)+' km/h'; cls = 'hint' }
   b.textContent = text; b.className = 'banner' + (text ? ' show '+cls : '');
   const pc = $('pchip'), on = S.pacerMode !== '0';
   pc.className = 'pchip' + (on ? ' show' : '');
   if(on){ const gap = S.gd - S.dist, sp = S.pacer || (S.pacerMode === 'step' ? v : +S.pacerMode);
-    pc.textContent = `Pacer ${fmtPace(sp)}/km · ` + (Math.abs(gap) < 3 ? 'level' : `${Math.abs(gap).toFixed(0)} m ${gap > 0 ? 'ahead' : 'behind'}`) }
+    pc.textContent = `Pacer ${riding() ? sp.toFixed(0)+' km/h' : fmtPace(sp)+'/km'} · ` + (Math.abs(gap) < 3 ? 'level' : `${Math.abs(gap).toFixed(0)} m ${gap > 0 ? 'ahead' : 'behind'}`) }
 }
 
 /* ---------- street sound, made live in the browser: footsteps in your cadence, sea, crowd ---------- */
@@ -485,8 +503,8 @@ const Sound = (() => {
   const live = () => on && ac && ac.state === 'running';
   return {
     toggle(v){ on = v; if(on) on = start(); else if(ac) ac.suspend(); return on }, get on(){ return on },
-    frame(v, phase, zone){ if(!live()) return; const t = ac.currentTime, set = (g, x, k = .6) => g.gain.setTargetAtTime(x, t, k); set(sea, .030 + .026*Math.sin(t*.55) + .012*Math.sin(t*.21), .3); set(crowdG, zone ? .030 + .014*Math.sin(t*5.1)*Math.sin(t*1.3) : 0, .7); set(windG, S.running ? Math.min(.02, v*.0011) : .003); set(rainG, wx() === 'rain' ? .028 : 0);
-      const k = Math.floor(phase/Math.PI - .04); if(k !== step){ step = k; if(v > 0 && S.running){ const wet = wx() === 'rain', snow = wx() === 'snow'; hit(150 + (k % 2)*14, 1.1, .34, .09, 'lowpass'); hit(snow ? 1500 : wet ? 2600 : 1050, .8, snow ? .07 : wet ? .06 : .035, snow ? .16 : wet ? .13 : .06, 'bandpass', .006) } } },
+    frame(v, phase, zone){ if(!live()) return; const t = ac.currentTime, set = (g, x, k = .6) => g.gain.setTargetAtTime(x, t, k); set(sea, .030 + .026*Math.sin(t*.55) + .012*Math.sin(t*.21), .3); set(crowdG, zone ? .030 + .014*Math.sin(t*5.1)*Math.sin(t*1.3) : 0, .7); set(windG, S.running ? Math.min(.034, v*.0011) : .003); set(rainG, wx() === 'rain' ? .028 : 0);
+      const k = Math.floor(phase/Math.PI - .04); if(k !== step){ step = k; if(v > 0 && S.running && riding()) hit(3400, 6, .006, .02); else if(v > 0 && S.running){ const wet = wx() === 'rain', snow = wx() === 'snow'; hit(150 + (k % 2)*14, 1.1, .34, .09, 'lowpass'); hit(snow ? 1500 : wet ? 2600 : 1050, .8, snow ? .07 : wet ? .06 : .035, snow ? .16 : wet ? .13 : .06, 'bandpass', .006) } } },
     flap(){ if(live()) for(let k = 0; k < 16; k++) hit(700 + Math.random()*500, 1.2, .05*(1 - k/18), .05, 'bandpass', k*.055 + Math.random()*.02) },
     cheer(){ if(!live()) return; for(let k = 0; k < 40; k++) hit(1300 + Math.random()*1500, 1.6, .035, .035, 'bandpass', Math.random()*3); if(pyFire()) for(let k = 0; k < 6; k++){ hit(90, .7, .5, .7, 'lowpass', .85 + k*.62); hit(3200, .5, .03, .9, 'highpass', 1 + k*.62) } }
   }; function pyFire(){ return $('lightSel').value !== 'day' }
@@ -679,7 +697,7 @@ const world = (() => {
   const kerbTex = tex((g, w, h) => { g.fillStyle = '#a9a59b'; g.fillRect(0, 0, w, h); speck(g, w, h, 900, 'rgba(255,255,255,.10)', 'rgba(0,0,0,.14)', 1); g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, w, 2) }, 32, 128);
   const kerbMat = surf(std({map: kerbTex, side: T.DoubleSide}), .85); for(const [a, b] of [[RIGHT - .22, RIGHT], [LEFT, LEFT + .22]]) ribbon(a, b, .205, .205, kerbMat, 1, 1, false, true); ribbon(RIGHT, RIGHT, .205, .02, kerbMat, 1, 1, false, true); ribbon(LEFT, LEFT, .02, .205, kerbMat, 1, 1, false, true);
   // painted running lane
-  const laneTex = tex((g, w, h) => { g.fillStyle = '#1b5a60'; g.fillRect(0, 0, w, h); speck(g, w, h, 9000, 'rgba(255,255,255,.10)', 'rgba(0,20,26,.30)', 2); g.globalCompositeOperation = 'destination-out'; for(let k = 0; k < 2600; k++){ g.globalAlpha = Math.random()*.55; g.fillRect(Math.random()*w, Math.random()*h, 1 + Math.random()*2.5, 1 + Math.random()*2.5) } g.globalAlpha = .28; for(let k = 0; k < 16; k++){ g.beginPath(); g.ellipse(Math.random()*w, Math.random()*h, 6 + Math.random()*22, 14 + Math.random()*46, 0, 0, 7); g.fill() } }, 512, 1024);
+  const laneTex = tex((g, w, h) => { g.fillStyle = '#1b5a60'; g.fillRect(0, 0, w, h); speck(g, w, h, 16000, 'rgba(255,255,255,.05)', 'rgba(0,20,26,.16)', 1); g.globalCompositeOperation = 'destination-out'; for(let k = 0; k < 9000; k++){ g.globalAlpha = Math.random()*.22; g.fillRect(Math.random()*w, Math.random()*h, 1, 1 + Math.random()) } for(let k = 0; k < 5; k++){ const x = Math.random()*w; for(let y = 0; y < h; y += 3){ g.globalAlpha = .05 + .05*Math.sin(y/h*6.283*(k + 1)); g.fillRect(x + 9*Math.sin(y/h*6.283 + k), y, 26, 3) } } g.globalAlpha = .28; for(let k = 0; k < 16; k++){ g.beginPath(); g.ellipse(Math.random()*w, Math.random()*h, 6 + Math.random()*22, 14 + Math.random()*46, 0, 0, 7); g.fill() } }, 512, 1024);
   const paint = (o = {}) => std(Object.assign({transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, roughness: .62, envMapIntensity: .6}, o));
   const laneMat = mirror(surf(paint({map: laneTex, normalMap: roadMat.normalMap, normalScale: new T.Vector2(.5, .5)}), .5)); ribbon(-4.28, -.42, .028, .028, laneMat, 8);
   const lineTex = (dash, col) => tex((g, w, h) => { g.clearRect(0, 0, w, h); g.fillStyle = col; g.fillRect(3, 0, w - 6, dash ? h*.42 : h); g.globalCompositeOperation = 'destination-out'; for(let k = 0; k < 500; k++){ g.globalAlpha = Math.random()*.6; g.fillRect(Math.random()*w, Math.random()*h, 1.5, 1.5) } }, 32, 512);
@@ -756,7 +774,7 @@ const world = (() => {
   let scrT = -9; const paceS = v => { if(!(v > 2.9)) return '–:––'; const s = Math.round(3600/v); return Math.floor(s/60) + ':' + String(s % 60).padStart(2, '0') };
   function drawScreens(t, v){ if(t - scrT < (mobile ? .20 : .1)) return; scrT = t; scrC.forEach(({g, t: tx}, i) => { const w = 768, h = 432, ph = Math.floor((t + i*6)/6) % 4, k = ((t + i*6) % 6)/6; let gr = g.createLinearGradient(0, 0, w, h); const pal = [['#12094a', '#c4306e'], ['#03303f', '#0fb7a8'], ['#3a0a12', '#f2601f'], ['#0b0b2c', '#5a34d8']][ph]; gr.addColorStop(0, pal[0]); gr.addColorStop(1, pal[1]); g.fillStyle = gr; g.fillRect(0, 0, w, h);
       g.globalAlpha = .28; g.strokeStyle = '#fff'; g.lineWidth = 3; for(let n = 0; n < 12; n++){ g.beginPath(); for(let x = 0; x <= w; x += 32) g.lineTo(x, h*.5 + (n - 6)*34 + Math.sin(x/110 + t*1.6 + n*.5)*34); g.stroke() } g.globalAlpha = 1; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const F = (px, s, y, a = 1) => { g.globalAlpha = a; g.font = `700 ${px}px "Barlow Condensed", "Arial Narrow", sans-serif`; g.fillText(s, w/2, y); g.globalAlpha = 1 };
-      if(ph === 0){ F(230, paceS(v), h*.47); F(58, 'MIN PER KM', h*.83, .85) } else if(ph === 1){ F(230, (S.dist/1000).toFixed(2), h*.47); F(58, 'KILOMETRES', h*.83, .85) } else if(ph === 2 && S.watch.hr){ const b = 1 + .05*Math.max(0, Math.sin(t*S.watch.hr/60*6.283)); F(230*b, '♥ ' + S.watch.hr, h*.47); F(58, 'BEATS PER MINUTE', h*.83, .85) } else { F(200 + 26*Math.sin(k*3.14), 'iRun', h*.46); F(58, ['KEEP MOVING', 'STRONG LEGS', 'THIS CITY IS YOURS'][Math.floor((t + i*6)/24) % 3], h*.83, .9) }
+      if(ph === 0){ F(230, riding() ? v.toFixed(1) : paceS(v), h*.47); F(58, riding() ? 'KM PER HOUR' : 'MIN PER KM', h*.83, .85) } else if(ph === 1){ F(230, (S.dist/1000).toFixed(2), h*.47); F(58, 'KILOMETRES', h*.83, .85) } else if(ph === 2 && S.watch.hr){ const b = 1 + .05*Math.max(0, Math.sin(t*S.watch.hr/60*6.283)); F(230*b, '♥ ' + S.watch.hr, h*.47); F(58, 'BEATS PER MINUTE', h*.83, .85) } else { F(200 + 26*Math.sin(k*3.14), 'iRun', h*.46); F(58, ['KEEP MOVING', 'STRONG LEGS', 'THIS CITY IS YOURS'][Math.floor((t + i*6)/24) % 3], h*.83, .9) }
       g.fillStyle = 'rgba(0,0,0,.16)'; for(let y = 0; y < h; y += 4) g.fillRect(0, y, w, 1); tx.needsUpdate = true }) }
 
   /* ---- trees, lamps, furniture, signals ---- */
@@ -897,6 +915,66 @@ const world = (() => {
   // ghost pacer: a running figure of light
   const gMat = new T.MeshStandardMaterial({color: 0x04211f, transparent: true, depthWrite: false, roughness: .4}); gMat.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <output_fragment>', '#include <output_fragment>\n { float fr = pow(1. - abs(dot(normal, normalize(vViewPosition))), 1.6); gl_FragColor = vec4(mix(vec3(.05, .55, .55), vec3(.55, 2.2, 2.0), fr), .22 + .75*fr); }') };
   const ghostR = rig('p4'), ghost = ghostR.root; ghostR.add(pedKinds[4].g, gMat, false); ghost.visible = false; scene.add(ghost); let gph = 0;
+  /* ---------- cycling: a road bike in moving parts, and riders fitted to it by solving their joints ---------- */
+  const BN = 1 + (mobile ? 5 : 9), RB = new T.Matrix4(), RM = new T.Matrix4(), bq = new T.Quaternion(), bv = new T.Vector3(), b1 = new T.Vector3(1, 1, 1), HUBS = [[.34, -.405], [.34, .59]];
+  const inst = (g, m, n, cast = true) => { const im = new T.InstancedMesh(g, m, n); im.frustumCulled = false; im.castShadow = cast; im.receiveShadow = true; for(let i = 0; i < n; i++) im.setColorAt(i, C.setHex(0xffffff)); im.count = 0; scene.add(im); return im };
+  const wheelG = geo('wheel'), spokeG = geo('spokes'), bkP = inst(geo('bikeP'), propMat, BN), bkK = inst(geo('bikeK'), propMat, BN), bkC = inst(geo('crank'), propMat, BN), bkD = inst(geo('pedal'), propMat, BN*2, false), bkW = inst(wheelG, propMat, BN*2), bkS = inst(spokeG, propMat, BN*2, false);
+  // spokes at speed melt into a faint shimmer, as the eye sees them
+  const bkB = inst(new T.RingGeometry(.03, .272, 36).rotateY(Math.PI/2), new T.MeshStandardMaterial({color: 0xb9bec6, transparent: true, opacity: .13, side: T.DoubleSide, depthWrite: false, roughness: .4, metalness: .3}), BN*2, false); bkB.receiveShadow = false;
+  const bkShade = inst(new T.PlaneGeometry(.75, 2.1).rotateX(-Math.PI/2).translate(0, .03, .09), shadeMat, BN, false), bkAll = [bkP, bkK, bkC, bkD, bkW, bkS, bkB, bkShade]; let nB = 0, nS = 0, nBl = 0;
+  const partM = (y, z, x, ang) => RM.compose(bv.set(x, y, z), bq.setFromAxisAngle(X1, ang), b1).premultiply(RB);
+  function putBike(root, tint, wa, ca, fast){ if(nB >= BN) return; const i = nB++; RB.copy(root.matrixWorld); bkP.setMatrixAt(i, RB); bkP.setColorAt(i, tint); bkK.setMatrixAt(i, RB); bkShade.setMatrixAt(i, RB); bkC.setMatrixAt(i, partM(.275, 0, 0, ca)); // crank angle: 0 = left pedal forward
+    for(const sg of [1, -1]){ const k = i*2 + (sg > 0 ? 0 : 1), a = ca + (sg > 0 ? Math.PI : 0); bkD.setMatrixAt(k, partM(.275 - .17*Math.sin(a), .17*Math.cos(a), sg*.097, .14)) }
+    HUBS.forEach(([y, z], k) => { partM(y, z, 0, wa); bkW.setMatrixAt(i*2 + k, RM); if(fast) bkB.setMatrixAt(nBl++, RM); else bkS.setMatrixAt(nS++, RM) }) }
+  function flushBikes(){ bkP.count = bkK.count = bkC.count = bkShade.count = nB; bkD.count = bkW.count = nB*2; bkS.count = nS; bkB.count = nBl; for(const m of bkAll) m.instanceMatrix.needsUpdate = true; bkP.instanceColor.needsUpdate = true; nB = nS = nBl = 0 }
+
+  const R2 = {th: .52, sp: .20, ch: .12, hy: .999, hz: -.214, l1: .4250, l2: .4203};
+  const fr1 = new T.Matrix4(), fr0 = {}, f1 = new T.Vector3(), f2 = new T.Vector3(), f3 = new T.Vector3(), pS = new T.Vector3(), pW = new T.Vector3(), pE = new T.Vector3(), dA = new T.Vector3(), dB = new T.Vector3(), hg = new T.Vector3(), mCh = new T.Matrix4(), qCh = new T.Quaternion(), q1 = new T.Quaternion(), q2 = new T.Quaternion(), q3 = new T.Quaternion();
+  const frameQ = (d, h, out) => { f1.copy(d).normalize(); f2.copy(h).addScaledVector(f1, -h.dot(f1)).normalize(); f3.crossVectors(f1, f2); return out.setFromRotationMatrix(fr1.makeBasis(f1, f2, f3)) };
+  for(const sg of [1, -1]) fr0[sg] = frameQ(new T.Vector3(sg*Math.sin(AL), -Math.cos(AL), 0), new T.Vector3(Math.cos(AL), sg*Math.sin(AL), 0), new T.Quaternion()).clone().invert();
+  function reachArm(r, n, sg, target, pole){ const A1 = r.b['arm' + n], F1 = r.b['fore' + n], H1 = r.b['hand' + n], l1 = F1.position.length(), l2 = H1.position.length(); pS.copy(A1.position).applyMatrix4(mCh); dA.subVectors(target, pS); const d = Math.min(dA.length(), l1 + l2 - .002); dA.normalize(); pE.copy(pole).addScaledVector(dA, -pole.dot(dA)).normalize(); const ca = Math.max(-1, Math.min(1, (l1*l1 + d*d - l2*l2)/(2*l1*d)));
+    pE.multiplyScalar(l1*Math.sqrt(1 - ca*ca)).addScaledVector(dA, l1*ca).add(pS); pW.copy(pS).addScaledVector(dA, d); dA.subVectors(pE, pS); dB.subVectors(pW, pE); hg.crossVectors(dB, dA);
+    frameQ(dA, hg, q1).multiply(fr0[sg]); frameQ(dB, hg, q2).multiply(fr0[sg]); frameQ(dA.set(-sg*.10, -.30, .95), hg, q3).multiply(fr0[sg]); A1.quaternion.copy(qCh).invert().multiply(q1); F1.quaternion.copy(q1).invert().multiply(q2); H1.quaternion.copy(q2).invert().multiply(q3) }
+  const poleL = new T.Vector3(.75, -.55, -.35), poleR = new T.Vector3(-.75, -.55, -.35), tgt = new T.Vector3();
+  function ridePose(r, ca, k, t, arms){ // ca: crank angle, k: how hard the rider works, 0..1
+    const b = r.b, rock = Math.sin(ca), th = R2.th + .05*k, hz = .018*rock*(.4 + k); r.hold.position.set(.004*rock, R2.hy + .02*Math.cos(th) - .95, R2.hz + .02*Math.sin(th));
+    b.hips.rotation.set(th, 0, hz); b.spine.rotation.set(R2.sp + .02*k, 0, -hz*.6); b.chest.rotation.set(R2.ch + .012*Math.sin(t*(1.5 + k)), .012*rock*k, -hz*.5); b.neck.rotation.set(-.34, 0, 0); b.head.rotation.set(-.42 + .02*Math.sin(t*.8), .05*Math.sin(t*.37), 0);
+    for(const [n, sg, d] of [['L', 1, Math.PI], ['R', -1, 0]]){ const a = ca + d, p = .22 - .13*Math.cos(a) + .05*Math.sin(a), cp = Math.cos(p), sp = Math.sin(p), az = .17*Math.cos(a) - (.108*cp - .092*sp), ay = .275 - .17*Math.sin(a) + .012 + (.108*sp + .092*cp) - .004, vy = ay - R2.hy, vz = az - R2.hz, D = Math.min(Math.hypot(vy, vz), R2.l1 + R2.l2 - .004), be = Math.atan2(-vz, -vy), a1 = Math.acos((R2.l1**2 + D*D - R2.l2**2)/(2*R2.l1*D)), a2 = Math.acos((R2.l2**2 + D*D - R2.l1**2)/(2*R2.l2*D));
+      b['leg' + n].rotation.set(be - a1 - th, 0, -hz); b['shin' + n].rotation.set(a1 + a2, 0, 0); b['foot' + n].rotation.set(p - be - a2, 0, 0); b['toe' + n].rotation.set(0, 0, 0) }
+    if(!arms) return; r.hold.updateMatrix(); mCh.copy(r.hold.matrix); qCh.identity(); for(const n of ['hips', 'spine', 'chest']){ b[n].updateMatrix(); mCh.multiply(b[n].matrix); qCh.multiply(b[n].quaternion) }
+    reachArm(r, 'L', 1, tgt.set(.230, .968, .472), poleL); reachArm(r, 'R', -1, tgt.set(-.230, .968, .472), poleR) }
+
+  const headAt = k => { const J = A.j[k], w = [0, 0, 0]; let i = 4; while(i >= 0){ i = J[i][1] < 0 ? -1 : J[i][1] } const p = J[4][2]; w[0] = p[0]; w[1] = p[1]; w[2] = p[2]; return w }, helmG = geo('helmet');
+  const wearHelmet = (r, kind, col) => { const m = new T.Mesh(helmG, helmMat(col)), h = headAt(kind); m.position.set(-h[0], -h[1], -h[2]); m.castShadow = true; m.receiveShadow = true; r.b.head.add(m); return m };
+  const helmMat = col => { const m = new T.MeshStandardMaterial({vertexColors: true, color: col, roughness: .28, envMapIntensity: 1}); return m };
+  // you, in cycling kit cut from the same pattern as your running vest
+  const rideR = rig('rider'), rider = rideR.root, rideMat = rim(skinned('rider'), '.22'); rideR.add(geo('rider'), rideMat); { const hairM = run.hold.children.filter(o => o.isSkinnedMesh); const hG = hairM[1].geometry.clone(), hp = hG.attributes.position; for(let i = 0; i < hp.count; i++){ const x = hp.getX(i), y = hp.getY(i) - 1.703, z = hp.getZ(i) + .026, e = Math.hypot(x/.084, y/.097, z/.125), k = Math.max(0, Math.min(1, (y + .048)/.03)), q = 1 - k + k*Math.min(1, 1/Math.max(e, .001)); hp.setXYZ(i, x*q, 1.703 + y*q, z*q - .026) } rideR.add(hG, hairM[1].material); rideR.add(geo('frame'), hairM[2].material, false); rideR.add(geo('lens'), hairM[3].material, false) } wearHelmet(rideR, 'rider', 0x2c1f9e); rider.visible = false; scene.add(rider);
+  const myTint = new T.Color(0x2c1a96); let crankA = 0, wheelA = 0, leanS = 0, cadF = 0;
+  const bend = s => { const a = at(s - 7).t, b = at(s + 7).t, n = at(s).n, sg = Math.sign(n.x*a.z - n.z*a.x) || 1; return (a.x*b.z - a.z*b.x)/14 };
+  function rideMe(v, t, dt){ const on = v > 0 && S.running, sp = on ? v/3.6 : 0, cad = on ? (S.cadS || Math.min(96, 62 + v*.9)) : 0; cadF += (cad - cadF)*Math.min(1, dt*3); if(!reduce){ crankA += cadF/60*Math.PI*2*dt; wheelA += sp/.34*dt }
+    const hard = Math.min(1, Math.max(0, (v - 18)/22)); leanS += (Math.max(-.35, Math.min(.35, Math.atan(sp*sp*bend(S.dist)/9.81))) - leanS)*Math.min(1, dt*3); rider.position.copy(runner.position); rider.rotation.set(0, runner.rotation.y, leanS + .012*Math.sin(crankA)*Math.min(1, cadF/60), 'YXZ'); ridePose(rideR, crankA, on ? hard : 0, t, true);
+    for(const [n, s] of [['1', 1], ['-1', -1]]) ['a', 'b', 'c'].forEach((c, i) => { const j = rideR.b['hair' + n + c]; j.rotation.x = [.50, .42, .22][i] + Math.min(1, sp/9)*(.10 + .07*Math.sin(t*5.3 + i*1.2 + s)); j.rotation.z = s*.05 + Math.sin(t*3.1 + i + s)*.05*Math.min(1, sp/9); j.rotation.y = 0 });
+    rider.updateMatrixWorld(true); putBike(rider, myTint, wheelA, crankA, sp > 3.2) }
+
+  /* ---- other cyclists: some you pass, some pass you, a small group rides together ---- */
+  const tints = [0xd8352a, 0xe9e7e0, 0x15171b, 0x1f8a9a, 0xf0b21c, 0x2e6b3a, 0xff6a2b, 0x3d6fd0].map(h => new T.Color(h)), cyKinds = [0, 1, 2].map(i => ({k: 'c' + i, g: geo('c' + i), m: rim(skinned('c' + i), '.22')})), helms = [0xf2f1ec, 0xf4c21d, 0x16181c, 0xd8352a, 0x1f8a9a];
+  const cyc = Array.from({length: BN - 1}, (_, i) => { const K = cyKinds[i % 3], r = rig(K.k); r.add(K.g, K.m, !mobile); wearHelmet(r, K.k, helms[i % 5]); scene.add(r.root); ridePose(r, 0, .4, i, true); const back = i % 4 === 3, pack = i < 3 ? i : -1; return {r, back, pack, rel: back ? 30 + i*23 : pack >= 0 ? 10 + i*2.7 : 12 + i*13, k: .88 + rnd()*.24, ph: rnd()*6.3, wa: rnd()*6, tint: tints[(i*3 + 1) % 8], o: -.95, cad: 78 + rnd()*16, lean: 0} });
+  function moveCyclists(v, dt){ const ride = S.sport === 'ride', me = S.running ? v/3.6 : 0, base = ride ? Math.max(5.5, me || 7) : 7.4;
+    for(const c of cyc){ let sp = base*(c.pack >= 0 ? (ride ? 1.035 : 1.06) : c.k); c.o = c.back ? 7.05 : ride ? (c.pack >= 0 ? -.95 + (c.pack === 1 ? .12 : 0) : c.k < 1 ? -3.62 : -.95) : -.95;
+      if(!c.back) for(const d of cyc) if(d !== c && !d.back && Math.abs(d.o - c.o) < .5){ const g = d.rel - c.rel; if(g > 0 && g < 2.6) sp = Math.min(sp, (d.sp || sp)*(g < 2.2 ? .94 : 1)) }
+      c.sp = sp; if(!reduce){ c.rel += ((c.back ? -sp : sp) - me)*dt; c.ph += c.cad/60*Math.PI*2*dt; c.wa += sp/.34*dt }
+      const lo = -40, hi = 190; if(c.rel < lo || c.rel > hi){ const up2 = c.rel < lo; c.rel = up2 ? hi - 2 : lo + 2; if(c.pack >= 0) c.rel += up2 ? -c.pack*0 : c.pack*2.5 }
+      const s = S.dist + c.rel, a = at(s), d = c.back ? -1 : 1, root = c.r.root; root.position.set(a.p.x + a.n.x*c.o, .02, a.p.z + a.n.z*c.o); const cd = root.position.distanceTo(cam.position); root.visible = c.rel > -32 && c.rel < 165 && cd > 1.7; if(!root.visible) continue;
+      c.lean += (Math.atan(sp*sp*bend(s)/9.81)*d - c.lean)*Math.min(1, dt*3); root.rotation.set(0, Math.atan2(a.t.x*d, a.t.z*d), Math.max(-.35, Math.min(.35, c.lean)) + .014*Math.sin(c.ph), 'YXZ'); if(cd < 90 || !c.seen){ ridePose(c.r, c.ph, .4, clock + c.cad, false); c.seen = 1 } root.updateMatrixWorld(true); putBike(root, c.tint, c.wa, c.ph, true) } }
+  // riding pacer: the figure of light gets a bike too
+  const ghostB = rig('c0'); ghostB.add(cyKinds[0].g, gMat, false); { const g = ghostB.root, add = (G0, y, z) => { const m = new T.Mesh(G0, gMat); m.position.set(0, y, z); g.add(m); return m }; add(bkP.geometry, 0, 0); add(bkK.geometry, 0, 0); HUBS.forEach(([y, z]) => add(wheelG, y, z)) } ghostB.root.visible = false; scene.add(ghostB.root); ridePose(ghostB, 0, .4, 0, true); let gca = 0;
+
+  /* ---- bike symbols on the lane, and bikes parked along the pavement ---- */
+  { const bt = tex((g, w, h) => { g.clearRect(0, 0, w, h); g.strokeStyle = '#f2f0e8'; g.lineWidth = 15; g.lineCap = g.lineJoin = 'round'; const c = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke() }, l = (...p) => { g.beginPath(); p.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke() }; c(66, 176, 46); c(190, 176, 46); l([66, 176], [98, 100], [168, 100], [122, 176], [66, 176]); l([122, 176], [88, 78]); l([72, 76], [104, 76]); l([190, 176], [160, 72], [184, 66]); g.globalCompositeOperation = 'destination-out'; for(let n = 0; n < 1500; n++){ g.globalAlpha = Math.random()*.6; g.fillRect(Math.random()*w, Math.random()*h, 2, 2) } g.globalAlpha = 1 }, 256, 256), bm = paint({map: bt, polygonOffsetFactor: -3, polygonOffsetUnits: -3}), it = [], pk = [[], []];
+    for(let s = 55; s < L - 30; s += 100){ if(inCross(s, 4)) continue; const a = at(s), m = new T.Matrix4(), Z = a.t.clone().negate(), X = new T.Vector3().crossVectors(Y1, Z); m.makeBasis(X, Y1, Z); m.scale(new T.Vector3(1, 1, 1.5)); m.setPosition(a.p.x - a.n.x*2.35, .034, a.p.z - a.n.z*2.35); it.push({s, m}) }
+    pool([[new T.PlaneGeometry(1.9, 1.9).rotateX(-Math.PI/2), bm]], it, 12, 200, 3);
+    for(let s = 40; s < L - 20; s += 46 + rnd()*40) for(const o of [-5.5, 10.7]) if(!inCross(s, 8) && !inZone(s, 5)){ const n = 2 + Math.floor(rnd()*3); for(let k = 0; k < n; k++){ const q = s + k*.62, m = place(q, o, .2, Math.PI/2*0 + (o < 0 ? Math.PI : 0), 1); m.multiply(new T.Matrix4().makeRotationZ(.10)); pk[0].push({s: q, m, c: tints[Math.floor(rnd()*8)]}) } }
+    const mv = (g, y, z) => g.clone().translate(0, y, z), ps = [[bkP.geometry, propMat, true], [bkK.geometry, propMat, false], [bkC.geometry.clone().translate(0, .275, 0), propMat, false]]; HUBS.forEach(([y, z]) => ps.push([mv(wheelG, y, z), propMat, !mobile], [mv(spokeG, y, z), propMat, false])); pool(ps, pk[0], 10, mobile ? 45 : 80, mobile ? 6 : 14) }
 
   /* ---------- light + weather ---------- */
   const LIGHTS = {
@@ -915,7 +993,7 @@ const world = (() => {
   function aim(force){ const c = LIGHTS[lightMode], t = at(S.dist + 25).t; force ? hdg.copy(t) : hdg.lerp(t, .03).normalize(); const n = at(S.dist).n, sx = Math.sign(n.x*-t.z + n.z*t.x) || 1, az = c.az*Math.PI/180, el = c.el*Math.PI/180; V.set(-hdg.z*sx, 0, hdg.x*sx); sunDir.copy(hdg).multiplyScalar(Math.cos(az)*Math.cos(el)).addScaledVector(V, Math.sin(az)*Math.cos(el)); sunDir.y = Math.sin(el); skyU.sunDir.value.copy(sunDir); if(!force && baked.distanceTo(sunDir) > .16){ baked.copy(sunDir); bakeEnv() } }
   const LC = {easy: [0x12e8c8, 0x2f8bff], mid: [0x9a5bff, 0xff4fa0], hard: [0xff6a1f, 0xffd23a]}; for(const k in LC) LC[k] = LC[k].map(h => new T.Color(h));
   // teal = easy or on target, violet = quicker, orange = fast; with a target step, violet = under target and orange = over it
-  function speedCol(v){ const st = S.steps[S.si]; if(st && st.speed) return v > st.speed + .3 ? LC.hard : v < st.speed - .3 ? LC.mid : LC.easy; return v < 11.5 ? LC.easy : v < 14 ? LC.mid : LC.hard }
+  function speedCol(v){ const st = S.steps[S.si]; const q = riding() ? 1 : .3; if(st && st.speed) return v > st.speed + q ? LC.hard : v < st.speed - q ? LC.mid : LC.easy; return v < (riding() ? 28 : 11.5) ? LC.easy : v < (riding() ? 34 : 14) ? LC.mid : LC.hard }
   function apply(){
     const c = LIGHTS[lightMode], w = WEATHER[weather], grey = new T.Color(0x8d939a), dk = w.dark;
     skyU.top.value.setHex(c.top).lerp(grey.clone().multiplyScalar(lightMode === 'night' ? .08 : .7), dk);
@@ -952,33 +1030,40 @@ const world = (() => {
   const FX = (() => {
     const gl = R.getContext(), ok = R.capabilities.isWebGL2 && (gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float')); if(!ok) return null;
     const rt = (s = 0, depth = false) => new T.WebGLRenderTarget(4, 4, {type: T.HalfFloatType, samples: s, depthBuffer: depth, stencilBuffer: depth, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false});
-    const main = rt(4, true), a = [rt(), rt(), rt(), rt(), rt()], b = [rt(), rt(), rt(), rt()], shaft = rt(), prev = rt(); reflU.uPrev.value = prev.texture;
+    const main = rt(4, true), a = [rt(), rt(), rt(), rt(), rt()], b = [rt(), rt(), rt(), rt()], shaft = rt(), prev = rt(), ao = [rt(), rt()]; main.depthTexture = new T.DepthTexture(4, 4, T.UnsignedInt248Type); main.depthTexture.format = T.DepthStencilFormat; main.depthTexture.minFilter = main.depthTexture.magFilter = T.NearestFilter; reflU.uPrev.value = prev.texture;
     const q = new T.Mesh(new T.PlaneGeometry(2, 2)), qs = new T.Scene(), qc2 = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1); q.frustumCulled = false; qs.add(q);
     const vs = 'varying vec2 v; void main(){ v = uv; gl_Position = vec4(position.xy, 0., 1.); }', mk = (u, f, tm = false) => new T.ShaderMaterial({uniforms: u, vertexShader: vs, fragmentShader: f, depthTest: false, depthWrite: false, toneMapped: tm});
     const down = mk({t: {value: null}, px: {value: new T.Vector2()}, th: {value: 0}}, `uniform sampler2D t; uniform vec2 px; uniform float th; varying vec2 v; vec3 s(vec2 o){ return min(texture2D(t, v + o*px).rgb, vec3(12.)); }
       void main(){ vec3 c = s(vec2(0.))*.25 + (s(vec2(-1.)) + s(vec2(1.)) + s(vec2(-1., 1.)) + s(vec2(1., -1.)))*.125 + (s(vec2(-2., 0.)) + s(vec2(2., 0.)) + s(vec2(0., 2.)) + s(vec2(0., -2.)))*.0625; if(th > 0.){ float l = max(c.r, max(c.g, c.b)); c *= smoothstep(th, th*2.2, l); } gl_FragColor = vec4(c, 1.); }`);
     const upm = mk({t: {value: null}, t2: {value: null}, px: {value: new T.Vector2()}}, `uniform sampler2D t, t2; uniform vec2 px; varying vec2 v; void main(){ vec3 c = vec3(0.); for(int x = -1; x <= 1; x++) for(int y = -1; y <= 1; y++) c += texture2D(t, v + vec2(x, y)*px).rgb * (x == 0 ? 2. : 1.) * (y == 0 ? 2. : 1.); gl_FragColor = vec4(c/16. + texture2D(t2, v).rgb, 1.); }`);
     const sh = mk({t: {value: null}, sun: {value: new T.Vector2()}, k: {value: 0}}, `uniform sampler2D t; uniform vec2 sun; uniform float k; varying vec2 v; void main(){ vec2 d = (sun - v)/18.; vec2 p = v + d*fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2)))*43758.5)*.9; vec3 c = vec3(0.); float w = 1.; for(int i = 0; i < 16; i++){ c += min(texture2D(t, p).rgb, vec3(3.))*w; p += d; w *= .93; } gl_FragColor = vec4(c*k/12., 1.); }`);
-    const fin = mk({t: {value: null}, bl: {value: null}, sf: {value: null}, kb: {value: .1}, sat: {value: 1.08}, tint: {value: new T.Color(1, 1, 1)}, time: {value: 0}, mb: {value: 0}, fc: {value: new T.Vector2(.5, .55)}}, `uniform sampler2D t, bl, sf; uniform float kb, sat, time, mb; uniform vec2 fc; uniform vec3 tint; varying vec2 v;
-      void main(){ vec2 c = v - .5; float r2 = dot(c, c); vec2 dv = v - fc; float ed = smoothstep(.20, .62, length(dv*vec2(1.25, 1.)))*mb; vec3 col = texture2D(t, v).rgb; if(ed > .004){ float j = .45*fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2)))*43758.5); for(int i = 1; i < 7; i++) col += min(texture2D(t, v - dv*ed*.030*(float(i) - j)/6.*1.6).rgb, vec3(9.)); col /= 7.; } col += texture2D(bl, v).rgb*kb + texture2D(sf, v).rgb; col *= tint; col *= 1. - r2*.62; float l = dot(col, vec3(.2126, .7152, .0722)); col = max(mix(vec3(l), col, sat), 0.); gl_FragColor = vec4(col, 1.);
+    // soft contact shadows: how closed-in each point is, measured from the depth picture at half size
+    const aom = mk({d: {value: main.depthTexture}, pi: {value: new T.Matrix4()}, pr: {value: new T.Vector2()}}, `uniform highp sampler2D d; uniform mat4 pi; uniform vec2 pr; varying vec2 v; vec3 P(vec2 u){ vec2 S = vec2(textureSize(d, 0)), c = (clamp(floor(u*S), vec2(0.), S - 1.) + .5)/S; vec4 p = pi*vec4(vec3(c, texture2D(d, c).r)*2. - 1., 1.); return p.xyz/p.w; }
+      void main(){ vec2 S0 = vec2(textureSize(d, 0)), v0 = (floor(v*S0 + .25) + .5)/S0; vec3 p = P(v0); if(p.z < -70.){ gl_FragColor = vec4(1., -p.z, 0., 1.); return; } vec2 e = 1./vec2(textureSize(d, 0)); vec3 dx = P(v0 + vec2(e.x, 0.)) - p, dx2 = p - P(v0 - vec2(e.x, 0.)), dy = P(v0 + vec2(0., e.y)) - p, dy2 = p - P(v0 - vec2(0., e.y)); vec3 n = normalize(cross(abs(dx.z) < abs(dx2.z) ? dx : dx2, abs(dy.z) < abs(dy2.z) ? dy : dy2));
+        float a = fract(52.9829189*fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715))))*6.2832, o = 0.; vec2 rs = min(pr*.62/-p.z, vec2(.11)); for(int i = 0; i < 9; i++){ float t = (float(i) + .5)/9., q = a + float(i)*2.4; vec3 w = P(v0 + vec2(cos(q), sin(q))*rs*t) - p; float l = dot(w, w); o += max(0., dot(w, n) - .012 - .003*-p.z)/(l + .018)*smoothstep(.75, .15, l); }
+        gl_FragColor = vec4(mix(clamp(1. - o*.085, 0., 1.), 1., smoothstep(40., 70., -p.z)), -p.z, 0., 1.); }`);
+    const aob = mk({t: {value: null}, px: {value: new T.Vector2()}}, `uniform sampler2D t; uniform vec2 px; varying vec2 v; void main(){ vec2 c = texture2D(t, v).rg; float s = c.r, w = 1.; for(int i = -3; i <= 3; i++){ if(i == 0) continue; vec2 q = texture2D(t, v + px*float(i)).rg; float k = exp(-abs(q.g - c.g)/(.03*c.g + .02))*(1. - abs(float(i))*.2); s += q.r*k; w += k; } gl_FragColor = vec4(s/w, c.g, 0., 1.); }`);
+    const fin = mk({ao: {value: null}, ka: {value: 0}, t: {value: null}, bl: {value: null}, sf: {value: null}, kb: {value: .1}, sat: {value: 1.08}, tint: {value: new T.Color(1, 1, 1)}, time: {value: 0}, mb: {value: 0}, fc: {value: new T.Vector2(.5, .55)}}, `uniform sampler2D t, bl, sf, ao; uniform float ka, kb, sat, time, mb; uniform vec2 fc; uniform vec3 tint; varying vec2 v;
+      void main(){ vec2 c = v - .5; float r2 = dot(c, c); vec2 dv = v - fc; float ed = smoothstep(.20, .62, length(dv*vec2(1.25, 1.)))*mb; vec3 col = texture2D(t, v).rgb; if(ka > 0.){ float l0 = max(col.r, max(col.g, col.b)); col *= mix(1., texture2D(ao, v).r, ka*(1. - .75*smoothstep(.5, 2.5, l0))); } if(ed > .004){ float j = .45*fract(sin(dot(gl_FragCoord.xy, vec2(12.98, 78.2)))*43758.5); for(int i = 1; i < 7; i++) col += min(texture2D(t, v - dv*ed*.030*(float(i) - j)/6.*1.6).rgb, vec3(9.)); col /= 7.; } col += texture2D(bl, v).rgb*kb + texture2D(sf, v).rgb; col *= tint; col *= 1. - r2*.62; float l = dot(col, vec3(.2126, .7152, .0722)); col = max(mix(vec3(l), col, sat), 0.); gl_FragColor = vec4(col, 1.);
         #include <tonemapping_fragment>
         gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb*gl_FragColor.rgb*(3. - 2.*gl_FragColor.rgb), .10);
         #include <encodings_fragment>
         gl_FragColor.rgb += (fract(sin(dot(gl_FragCoord.xy + time, vec2(12.9898, 78.233)))*43758.5453) - .5)*.014; }`, true);
     const pass = (m, to) => { q.material = m; R.setRenderTarget(to); R.render(qs, qc2) };
-    return { size(w, h){ main.setSize(w, h); let x = w, y = h; for(let i = 0; i < 5; i++){ x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); a[i].setSize(x, y); if(i < 4) b[i].setSize(x, y) } shaft.setSize(a[1].width, a[1].height); prev.setSize(a[0].width, a[0].height) },
+    return { size(w, h){ main.setSize(w, h); let x = w, y = h; for(let i = 0; i < 5; i++){ x = Math.max(2, x >> 1); y = Math.max(2, y >> 1); a[i].setSize(x, y); if(i < 4) b[i].setSize(x, y) } shaft.setSize(a[1].width, a[1].height); prev.setSize(a[0].width, a[0].height); ao.forEach(q => q.setSize(a[0].width, a[0].height)) },
       samples(n){ if(main.samples !== n){ main.dispose(); main.samples = n } }, fin,
       render(sun2, ks){ R.setRenderTarget(main); R.render(scene, cam); const sm = R.shadowMap.autoUpdate; R.shadowMap.autoUpdate = false;
         down.uniforms.t.value = main.texture; down.uniforms.px.value.set(1/main.width, 1/main.height); down.uniforms.th.value = 0; pass(down, prev); let src = main; for(let i = 0; i < 5; i++){ down.uniforms.t.value = src.texture; down.uniforms.px.value.set(1/src.width, 1/src.height); down.uniforms.th.value = i ? 0 : FX.th; pass(down, a[i]); src = a[i] }
         for(let i = 3; i >= 0; i--){ upm.uniforms.t.value = (i === 3 ? a[4] : b[i + 1]).texture; upm.uniforms.t2.value = a[i].texture; const s = i === 3 ? a[4] : b[i + 1]; upm.uniforms.px.value.set(1/s.width, 1/s.height); pass(upm, b[i]) }
         sh.uniforms.t.value = a[2].texture; sh.uniforms.sun.value.copy(sun2); sh.uniforms.k.value = ks; if(ks > 0) pass(sh, shaft); else { R.setRenderTarget(shaft); R.clear() }
-        fin.uniforms.t.value = main.texture; fin.uniforms.bl.value = b[0].texture; fin.uniforms.sf.value = shaft.texture; fin.uniforms.time.value = clock % 7; fin.uniforms.mb.value = blurK; pass(fin, null); R.shadowMap.autoUpdate = sm }, th: 1.1 };
+        const kao = quality < 1 ? 1 : 0; if(kao){ aom.uniforms.pi.value.copy(cam.projectionMatrixInverse); aom.uniforms.pr.value.set(cam.projectionMatrix.elements[0]*.5, cam.projectionMatrix.elements[5]*.5); pass(aom, ao[0]); aob.uniforms.t.value = ao[0].texture; aob.uniforms.px.value.set(1/a[0].width, 0); pass(aob, ao[1]); aob.uniforms.t.value = ao[1].texture; aob.uniforms.px.value.set(0, 1/a[0].height); pass(aob, ao[0]) }
+        fin.uniforms.ao.value = ao[0].texture; fin.uniforms.ka.value = kao; fin.uniforms.t.value = main.texture; fin.uniforms.bl.value = b[0].texture; fin.uniforms.sf.value = shaft.texture; fin.uniforms.time.value = clock % 7; fin.uniforms.mb.value = blurK; pass(fin, null); R.shadowMap.autoUpdate = sm }, th: 1.1 };
   })();
 
   R.info.autoReset = false;
   let blurK = 0, phase = 0, camPos = null, W = 0, H = 0, viewI = 0, clock = 0, lift = null, liftK = -1, amp = 0, quality = 0, fps = {n: 0, t: 0, warm: 0}, useFX = !!FX;
   const VIEWS = ['Behind', 'Side', 'Front', 'High', 'Cinematic'], basePR = Math.min(devicePixelRatio || 1, mobile ? 1.5 : 2);
-  function size(){ W = cv.clientWidth; H = cv.clientHeight; R.setSize(W, H, false); if(FX) FX.size(cv.width, cv.height); cam.aspect = W/Math.max(1, H); const up = H*(cam.aspect < 1 ? .10 : H < 480 ? .20 : .14); cam.setViewOffset(W, H, 0, up, W, H); cam.updateProjectionMatrix() }
+  function size(){ W = cv.clientWidth; H = cv.clientHeight; R.setSize(W, H, false); if(FX) FX.size(cv.width, cv.height); cam.aspect = W/Math.max(1, H); const up = H*(S.sport === 'ride' ? (cam.aspect < 1 ? .17 : H < 480 ? .24 : .17) : cam.aspect < 1 ? .10 : H < 480 ? .20 : .14); cam.setViewOffset(W, H, 0, up, W, H); cam.updateProjectionMatrix() }
   const ro = new ResizeObserver(size); ro.observe(cv);
   // if the phone cannot hold a smooth frame rate, step the picture down instead of stuttering
   const STEPS = [() => { FX && FX.samples(2); R.setPixelRatio(basePR*.85) }, () => { R.setPixelRatio(basePR*.72); sun.shadow.mapSize.set(1024, 1024); if(sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null } }, () => { useFX = false; crowd.splice(6).forEach(c => c.root.visible = false); crowdAt = 1e9 }, () => { R.setPixelRatio(basePR*.55); R.shadowMap.autoUpdate = false }];
@@ -1002,29 +1087,29 @@ const world = (() => {
   setLight('auto');
   let kmSeen = 0; function celebrate(){ const a = at(S.dist), night = lightMode === 'night'; pyU.uA.value = 0; pyU.uFire.value = night || lightMode === 'sunset' ? 1 : 0; pyro.material.blending = pyU.uFire.value ? T.AdditiveBlending : T.NormalBlending; const f = pyU.uFire.value ? 130 : 7, o = pyU.uFire.value ? 3 : -2.3, b = at(S.dist + f); pyU.uC.value.set(b.p.x + b.n.x*o, 0, b.p.z + b.n.z*o); pyU.uX.value.copy(b.n); pyU.uPx.value = R.getPixelRatio(); pyro.visible = true; Sound.cheer() }
   function life(v, dt){
-    if(S.dist < 1) kmSeen = 0; const km = Math.floor(S.dist/1000); if(km > kmSeen){ if(km === kmSeen + 1) celebrate(); kmSeen = km } if(pyro.visible){ pyU.uA.value += dt; if(pyU.uA.value > 9) pyro.visible = false }
+    if(S.dist < 1) kmSeen = 0; const km = Math.floor(S.dist/1000); if(km > kmSeen){ if(km === kmSeen + 1 && (!riding() || km % 5 === 0)) celebrate(); kmSeen = km } if(pyro.visible){ pyU.uA.value += dt; if(pyU.uA.value > 9) pyro.visible = false }
     // pigeons
     const d = flock.s - S.dist; if(flock.t < 0 && d < 5.5 && d > -20){ flock.t = 0; Sound.flap() } if(flock.t >= 0) flock.t += dt; if(d < -45 || d > 260 || flock.t > 9){ flock.s = S.dist + 60 + rnd()*110; flock.o = -7.2 - rnd()*2.2; flock.t = -1; if(inZone(flock.s, 6)) flock.s += 95 }
     const c = at(flock.s), T2 = flock.t; for(let k = 0; k < pig.length; k++){ const q = pig[k], e = Math.max(0, T2 - q.p*.45), hop = T2 < 0 ? Math.max(0, Math.sin(clock*(1.2 + q.p) + q.a*3))*.05 : 0, out = e*q.v*2.4, h = e > 0 ? Math.min(16, e*q.v*1.5) : 0, dir = q.a*.35 - 1.1; const px = c.n.x*(flock.o + q.x) + c.t.x*q.z, pz = c.n.z*(flock.o + q.x) + c.t.z*q.z, vx = c.t.x*Math.cos(dir) + c.n.x*Math.sin(dir + 1.2), vz = c.t.z*Math.cos(dir) + c.n.z*Math.sin(dir + 1.2);
       V.set(c.p.x + px + vx*out, (flock.o + q.x < -4.7 ? .30 : .12) + h + hop, c.p.z + pz + vz*out); E.set(e > 0 ? -.35 : .18 + hop*5, e > 0 ? Math.atan2(vx, vz) : q.r + Math.sin(clock*.5 + q.a)*.5, 0, 'YXZ'); M.compose(V, Q.setFromEuler(E), Sc.set(e > 0 ? .62 : .16, .8, .62)); pigeons.setMatrixAt(k, M) } E.order = 'XYZ'; pigeons.instanceMatrix.needsUpdate = true;
     for(const b of balloons){ const u = b.userData, an = u.a + clock*.0009; b.position.set(Math.cos(an)*u.r, u.h + Math.sin(clock*.13 + u.a*5)*4, Math.sin(an)*u.r); b.rotation.y = clock*.03 + u.a; u.glow.emissiveIntensity = nightU.value*(.35 + .5*Math.max(0, Math.sin(clock*.7 + u.a*9))**6) }
     // skin starts to shine as the kilometres and the heart rate add up
-    const heat = Math.min(1, S.t/2400)*.7 + Math.max(0, Math.min(1, ((S.watch.hr || 120) - 140)/40))*.3; runMat.roughness = 1 - .42*heat; runMat.envMapIntensity = .75 + .35*heat }
+    const heat = Math.min(1, S.t/2400)*.7 + Math.max(0, Math.min(1, ((S.watch.hr || 120) - 140)/40))*.3; for(const m of [runMat, rideMat]){ m.roughness = 1 - .42*heat; m.envMapIntensity = .75 + .35*heat } }
   let ld = $('ld'); const up = new T.Vector3(0, 1, 0), sv = new T.Vector3(), sun2 = new T.Vector2();
   return {
     view(){ viewI = (viewI + 1) % VIEWS.length; camPos = null; return VIEWS[viewI] },
     viewName(){ return VIEWS[viewI] },
     route: {pts: Array.from({length: 160}, (_, i) => { const p = P[i*N/160]; return [p.x, p.z] }), at: s => { const a = at(s); return [a.p.x, a.p.z, a.t.x, a.t.z] }}, paceColor: v => '#' + speedCol(v)[0].getHexString(T.SRGBColorSpace || 'srgb'),
-    setLight, setWeather, celebrate,
+    setLight, setWeather, celebrate, setSport(k){ const q = k === 'ride'; size(); rider.visible = q; runner.visible = blob.visible = !q; camPos = null; cyc.forEach((c, i) => { c.rel = c.back ? 30 + i*23 : c.pack >= 0 ? 10 + i*2.7 : 12 + i*13 }) },
     info(){ return {calls: R.info.render.calls, tris: R.info.render.triangles, quality, fx: useFX, amp} },
     draw(v, dt){
       if(!W || !H) return;
       R.info.reset(); watchFps(dt); clock += dt; skyU.time.value = clock; wU.time.value = clock; if(!reduce) windU.value = clock;
-      if(v > 0 && S.running && !reduce) phase += dt * (S.cadS || (150 + v*2.2)) / 60 * Math.PI;
+      const ride = riding(); if(v > 0 && S.running && !reduce) phase += dt * (ride ? 620 : S.cadS || (150 + v*2.2)) / 60 * Math.PI;
       const a = at(S.dist), sw = wrap(S.dist), here = Math.floor(sw/L*16);
       for(const m of sectorMeshes){ const d = (m.userData.sec - here + 16) % 16; m.visible = d <= 2 || d >= 15 }
       for(const p of pools3) p.update(S.dist);
-      runner.position.copy(a.p).addScaledVector(a.n, -2.3); runner.position.y = .02; runner.rotation.y = Math.atan2(a.t.x, a.t.z); pose(v, clock, Math.min(dt, .1));
+      runner.position.copy(a.p).addScaledVector(a.n, -2.3); runner.position.y = .02; runner.rotation.y = Math.atan2(a.t.x, a.t.z); if(ride) rideMe(v, clock, Math.min(dt, .1)); else pose(v, clock, Math.min(dt, .1)); moveCyclists(v, Math.min(dt, .1)); flushBikes();
       const airy = Math.max(0, run.hold.position.y); blob.position.set(runner.position.x, .04, runner.position.z); blob.material.opacity = .8 - airy*2;
       for(const pd of peds){
         if(!reduce) pd.s += pd.dir*pd.v*dt;
@@ -1034,7 +1119,7 @@ const world = (() => {
       if(!reduce || clock < 1){ 
         const im = gulls[0]; for(let k = 1; k < gulls.length; k++){ const g = gulls[k], an = clock*g.w + g.p, c = at(S.dist + g.f); V.set(c.p.x + c.n.x*g.o + Math.cos(an)*g.r, g.h + Math.sin(clock*.4 + k)*1.2, c.p.z + c.n.z*g.o + Math.sin(an)*g.r); E.set(0, -an + (g.w > 0 ? 0 : Math.PI), g.w > 0 ? .35 : -.35, 'YXZ'); M.compose(V, Q.setFromEuler(E), Sc.setScalar(1)); im.setMatrixAt(k - 1, M) } im.instanceMatrix.needsUpdate = true; E.order = 'XYZ' }
       life(v, dt); moveTraffic(dt); drawScreens(clock, v); layMarks(); { const q = lineU, c = speedCol(v); q.uS.value = wrap(S.dist); q.uT.value = clock; q.uV.value = v/3.6; q.uC.value.lerp(c[0], Math.min(1, dt*2)); q.uC2.value.lerp(c[1], Math.min(1, dt*2)); const vs = Math.ceil((S.dist + 1)/62)*62, b = at(vs); steamU.uO.value.set(b.p.x + b.n.x*3.5, .05, b.p.z + b.n.z*3.5); steamU.uPx.value = cv.height*.8 }  timeU.value = clock; Sound.frame(v, phase, inZone(S.dist, 14));
-      const V0 = VIEWS[viewI], rp = runner.position, tall = cam.aspect < 1 ? 1.5 : 1;
+      const V0 = VIEWS[viewI], rp = runner.position, tall = (cam.aspect < 1 ? 1.5 : 1)*(ride ? 1.22 : 1);
       let want, look, lens = 46;
       const off = (t, n, y) => rp.clone().addScaledVector(a.t, t).addScaledVector(a.n, n).addScaledVector(up, y);
       if(V0 === 'Side'){ want = off(.9, -3.6*tall, 1.05); want = off(.9, 3.9*tall, 1.05); look = off(.35, 0, 1.0); lens = 40 }
@@ -1042,19 +1127,20 @@ const world = (() => {
       else if(V0 === 'High'){ want = off(-9, .6, 5.6); look = off(12, .4, 0); lens = 52 }
       else if(V0 === 'Cinematic'){ const o = clock*.16; want = off(3.4*Math.cos(o)*tall, .5 + 2.6*Math.sin(o)*tall, .75 + .5*(1 + Math.sin(clock*.23))); look = off(0, 0, 1.12); lens = 42 }
       else { if(!S.running && !S.t){ const o = clock*.13 + .6; want = off(3.6*Math.cos(o)*tall, .3 + 2.4*Math.sin(o)*tall, .85 + .35*(1 + Math.sin(clock*.2))); look = off(0, 0, 1.15); lens = 42 } else { want = off(-3.5*tall, .95, 1.42 + (tall - 1)*.8); look = off(8, .75, 1.25); lens = 50 } }
-      if(S.running && v > 0 && V0 === 'Behind' && !reduce) want.y += Math.sin(phase*2)*.012;
+      if(ride){ want.y += V0 === 'Behind' ? .12 : .05; look.y -= .08 } else if(S.running && v > 0 && V0 === 'Behind' && !reduce) want.y += Math.sin(phase*2)*.012;
       // follow in the runner's own frame so the camera never trails at speed
       const rel = want.clone().sub(rp); camPos = camPos ? camPos.lerp(rel, Math.min(1, dt*4)) : rel.clone();
       cam.position.copy(rp).add(camPos); if(!reduce) cam.position.y += Math.sin(clock*.9)*.012; cam.lookAt(look);
-      const fov = (cam.aspect < 1 ? lens + 8 : lens) + (S.running ? Math.min(6, v*.25) : 0); if(Math.abs(cam.fov - fov) > .05){ cam.fov += (fov - cam.fov)*Math.min(1, dt*3); cam.updateProjectionMatrix() }
+      const fov = (cam.aspect < 1 ? lens + 8 : lens) + (S.running ? Math.min(8, v*(ride ? .2 : .25)) : 0); if(Math.abs(cam.fov - fov) > .05){ cam.fov += (fov - cam.fov)*Math.min(1, dt*3); cam.updateProjectionMatrix() }
       sky.position.copy(cam.position); cam.updateMatrixWorld(); reflU.uVP.value.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); reflU.uRp.value.copy(rp); reflU.uRn.value.copy(a.n);
       const tx = rp.x + a.t.x*19, tz = rp.z + a.t.z*19; aim(); const snap = 68/sun.shadow.mapSize.x*2; sun.target.position.set(Math.round(tx/snap)*snap, 0, Math.round(tz/snap)*snap); sun.position.copy(sun.target.position).addScaledVector(sunDir, 150);
       wU.center.value.copy(cam.position);
       if(poolI > 0){ const near = lampPos.map(l => ({l, d: Math.abs(((l.s - sw + L*1.5) % L) - L/2 - 9)})).sort((x, y) => x.d - y.d); pools.forEach((pl, k) => { pl.position.copy(near[k].l.p); pl.position.y -= .4; pl.intensity = poolI }) } else pools.forEach(pl => pl.intensity = 0);
-      ghost.visible = !!S.pacer;
-      if(S.pacer){ const b = at(S.gd); ghost.position.copy(b.p).addScaledVector(b.n, -1.15); ghost.position.y = .02; ghost.rotation.y = Math.atan2(b.t.x, b.t.z); const go = S.running ? 1 : 0; if(go && !reduce) gph += dt*(150 + S.pacer*2.2)/60*Math.PI;
+      ghost.visible = !!S.pacer && !ride; ghostB.root.visible = !!S.pacer && ride;
+      if(S.pacer && ride){ const b = at(S.gd), g = ghostB.root; g.position.copy(b.p).addScaledVector(b.n, -1.15); g.position.y = .02; g.rotation.y = Math.atan2(b.t.x, b.t.z); if(S.running && !reduce) gca += dt*9; ridePose(ghostB, gca, .4, clock, false) }
+      else if(S.pacer){ const b = at(S.gd); ghost.position.copy(b.p).addScaledVector(b.n, -1.15); ghost.position.y = .02; ghost.rotation.y = Math.atan2(b.t.x, b.t.z); const go = S.running ? 1 : 0; if(go && !reduce) gph += dt*(150 + S.pacer*2.2)/60*Math.PI;
         legsRun(ghostR, gph/(Math.PI*2), go ? .9 : .02); ghostR.hold.position.y = go ? .02 + .03*Math.cos(gph*2 - 2.7) - .02 : 0; for(const [n, sg] of [['L', 1], ['R', -1]]){ const w = sg*Math.cos(gph - .25)*go; armQ(ghostR, n, sg, w*.5 + .14*go, .16, .15 + 1.3*go, .3*go) } ghostR.b.spine.rotation.x = .1*go }
-      if(useFX){ sv.copy(cam.position).addScaledVector(sunDir, 500).project(cam); cam.getWorldDirection(V); const f = V.dot(sunDir); sun2.set(sv.x*.5 + .5, sv.y*.5 + .5); blurK += ((reduce || !S.running || VIEWS[viewI] === 'Side' ? 0 : Math.min(1, v/15)) - blurK)*Math.min(1, dt*3); FX.render(sun2, f > .25 ? shaftK*Math.min(1, (f - .25)*2.2) : 0) }
+      if(useFX){ sv.copy(cam.position).addScaledVector(sunDir, 500).project(cam); cam.getWorldDirection(V); const f = V.dot(sunDir); sun2.set(sv.x*.5 + .5, sv.y*.5 + .5); blurK += ((reduce || !S.running || VIEWS[viewI] === 'Side' ? 0 : Math.min(1, v/(ride ? 30 : 15))) - blurK)*Math.min(1, dt*3); FX.render(sun2, f > .25 ? shaftK*Math.min(1, (f - .25)*2.2) : 0) }
       else { R.setRenderTarget(null); R.render(scene, cam) }
       if(ld){ ld.remove(); ld = null }
     }
@@ -1065,29 +1151,29 @@ const world = (() => {
 function finish(){
   if(S.t < 10){ reset(); return }
   const runs = store.get('runs', []);
-  runs.unshift({ id: Date.now(), splits: S.splits.slice(), date: new Date().toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}), w: S.wName, km: S.dist/1000, t: S.t, hr: S.hrN ? Math.round(S.hrSum/S.hrN) : null });
+  runs.unshift({ id: Date.now(), sport: S.sport, splits: S.splits.slice(), date: new Date().toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'}), w: S.wName, km: S.dist/1000, t: S.t, hr: S.hrN ? Math.round(S.hrSum/S.hrN) : null });
   store.set('runs', runs.slice(0, 100)); if(world.celebrate) world.celebrate();
-  msg('Run saved', `${(S.dist/1000).toFixed(2)} km in ${fmtT(S.t)}, average ${fmtPace(S.dist/1000/(S.t/3600))}/km${S.hrN ? ', HR '+Math.round(S.hrSum/S.hrN) : ''}. Stop Virtual Run on your watch to save it to Garmin Connect.`);
+  msg(riding() ? 'Ride saved' : 'Run saved', `${(S.dist/1000).toFixed(2)} km in ${fmtT(S.t)}, average ${riding() ? (S.dist/S.t*3.6).toFixed(1)+' km/h' : fmtPace(S.dist/1000/(S.t/3600))+'/km'}${S.hrN ? ', HR '+Math.round(S.hrSum/S.hrN) : ''}.${riding() ? '' : ' Stop Virtual Run on your watch to save it to Garmin Connect.'}`);
   reset(); drawRuns();
 }
 function reset(){ S.running = false; S.t = 0; S.dist = 0; S.hrSum = 0; S.hrN = 0; S.gd = 0; S.splits = []; S.lastKmT = 0; S.samples = []; S.lastSample = 0; drawSplits(); drawChart(); loadWorkout() }
 function drawRuns(){
   const runs = store.get('runs', []);
-  if(!runs.length){ $('runs').innerHTML = '<span class="note">No runs saved yet.</span>'; return }
-  $('runs').innerHTML = runs.slice(0, 12).map((r, i) => `<button class="run" data-i="${i}"><span>${esc(r.date)} · ${esc(r.w)}${r.note ? ' ✎' : ''}</span><span>${(+r.km).toFixed(2)} km · ${fmtT(r.t)}${r.hr ? ' · '+r.hr+' bpm' : ''}</span></button>`).join('')
-    + (runs.length > 12 ? `<span class="note">${runs.length - 12} older runs kept.</span>` : '');
+  if(!runs.length){ $('runs').innerHTML = '<span class="note">Nothing saved yet.</span>'; return }
+  $('runs').innerHTML = runs.slice(0, 12).map((r, i) => `<button class="run" data-i="${i}"><span>${r.sport === 'ride' ? 'Ride · ' : ''}${esc(r.date)} · ${esc(r.w)}${r.note ? ' ✎' : ''}</span><span>${(+r.km).toFixed(2)} km · ${fmtT(r.t)}${r.hr ? ' · '+r.hr+' bpm' : ''}</span></button>`).join('')
+    + (runs.length > 12 ? `<span class="note">${runs.length - 12} older ones kept.</span>` : '');
 }
 let openRun = -1, undoRun = null, undoTimer = 0;
 function showRun(i, edit){
   const r = store.get('runs', [])[i]; if(!r) return; openRun = i;
-  const pace = r.km > 0 ? fmtT(r.t / r.km) : '–';
+  const rd = r.sport === 'ride', pace = r.km > 0 ? (rd ? (r.km/r.t*3600).toFixed(1) : fmtT(r.t / r.km)) : '–';
   $('rdView').hidden = !!edit; $('rdEdit').hidden = !edit;
-  $('rdTitle').textContent = edit ? 'Edit run' : r.w;
+  $('rdTitle').textContent = edit ? (rd ? 'Edit ride' : 'Edit run') : r.w;
   if(!edit){
     $('rdView').innerHTML = `<p class="note">${esc(r.date)}</p>
-      <div class="rdstats"><div><b>${(+r.km).toFixed(2)}</b><span>km</span></div><div><b>${fmtT(r.t)}</b><span>time</span></div><div><b>${pace}</b><span>/km</span></div><div><b>${r.hr || '–'}</b><span>avg bpm</span></div></div>
+      <div class="rdstats"><div><b>${(+r.km).toFixed(2)}</b><span>km</span></div><div><b>${fmtT(r.t)}</b><span>time</span></div><div><b>${pace}</b><span>${rd ? 'km/h' : '/km'}</span></div><div><b>${r.hr || '–'}</b><span>avg bpm</span></div></div>
       ${r.note ? `<p>${esc(r.note)}</p>` : ''}
-      ${(r.splits && r.splits.length) ? '<div class="runs">' + r.splits.map((t, k) => `<div><span>Km ${k+1}</span><span>${fmtT(t)}/km</span></div>`).join('') + '</div>' : ''}`;
+      ${(r.splits && r.splits.length) ? '<div class="runs">' + r.splits.map((t, k) => `<div><span>Km ${k+1}</span><span>${rd ? (3600/t).toFixed(1)+' km/h' : fmtT(t)+'/km'}</span></div>`).join('') + '</div>' : ''}`;
   } else {
     $('eName').value = r.w; $('eDate').value = r.date; $('eKm').value = (+r.km).toFixed(2); $('eTime').value = fmtT(r.t); $('eHr').value = r.hr || ''; $('eNote').value = r.note || '';
   }
@@ -1105,7 +1191,7 @@ function deleteRun(){
   const runs = store.get('runs', []); if(openRun < 0 || !runs[openRun]) return;
   undoRun = {r: runs[openRun], i: openRun}; runs.splice(openRun, 1); store.set('runs', runs);
   $('dRun').close(); drawRuns();
-  $('toastTxt').textContent = 'Run deleted'; $('toast').hidden = false;
+  $('toastTxt').textContent = undoRun.r.sport === 'ride' ? 'Ride deleted' : 'Run deleted'; $('toast').hidden = false;
   clearTimeout(undoTimer); undoTimer = setTimeout(() => { $('toast').hidden = true; undoRun = null }, 8000);
 }
 function undoDelete(){
@@ -1135,7 +1221,14 @@ voiceTxt();
 $('bSound').onclick = () => { $('bSound').textContent = 'Street sound: ' + (Sound.toggle(!Sound.on) ? 'on' : 'off') };
 $('bVoice').onclick = () => { S.voice = !S.voice; store.set('voice', S.voice); voiceTxt(); if(S.voice) say('Voice coach on.') };
 $('bCam').onclick = () => { $('bCam').textContent = 'Camera: ' + world.view() };
-const bump = d => { S.manual = Math.max(0, Math.min(25, Math.round((S.manual + d)*10)/10)); store.set('manual', S.manual) };
+const setBike = x => { if(!(x >= 0)) return; S.bike = Math.max(0, Math.min(70, Math.round(x*10)/10)); store.set('bike', S.bike) };
+$('rUp').onclick = () => setBike(S.bike + .5); $('rDn').onclick = () => setBike(S.bike - .5);
+$('rSpd').onfocus = e => e.target.select(); $('rSpd').onchange = e => { setBike(parseFloat(e.target.value.replace(',', '.'))); e.target.value = S.bike.toFixed(1) }; $('rSpd').onkeydown = e => { if(e.key === 'Enter') e.target.blur() };
+const PACERS = {run: $('pacerSel').innerHTML, ride: '<option value="0">Pacer off</option><option value="25">Pacer: 25 km/h</option><option value="30">Pacer: 30 km/h</option><option value="35">Pacer: 35 km/h</option><option value="step">Pacer: workout target</option>'};
+function showSport(){ const q = riding(); document.body.classList.toggle('ride', q); $('bRun').setAttribute('aria-pressed', !q); $('bRide').setAttribute('aria-pressed', q); $('lMain').textContent = q ? 'Speed km/h' : 'Pace /km'; $('lSpeed').textContent = q ? 'Average km/h' : 'Speed km/h'; $('lCad').textContent = q ? 'Lap' : 'Cadence spm'; $('hThis').textContent = q ? 'This ride' : 'This run'; $('pacerSel').innerHTML = PACERS[S.sport]; S.pacerMode = '0'; S.pacer = 0; S.cadS = 0; if(world.setSport) world.setSport(S.sport); fillSelect(); loadWorkout() }
+function pickSport(k){ if(k === S.sport) return; if(S.t > 0){ msg('Finish first', 'Press Finish to save this ' + (riding() ? 'ride' : 'run') + ', then switch.'); return } S.sport = k; store.set('sport', k); showSport() }
+$('bRun').onclick = () => pickSport('run'); $('bRide').onclick = () => pickSport('ride');
+const bump = d => { if(riding()) return setBike(S.bike + d*5); S.manual = Math.max(0, Math.min(25, Math.round((S.manual + d)*10)/10)); store.set('manual', S.manual) };
 $('sUp').onclick = () => bump(.1); $('sDn').onclick = () => bump(-.1);
 $('iUp').onclick = () => S.inc = Math.min(15, S.inc + .5); $('iDn').onclick = () => S.inc = Math.max(0, S.inc - .5);
 $('wSel').onchange = () => { if(S.running || S.t){ S.si = 0; S.stepT = 0; S.stepD = 0 } loadWorkout() };
@@ -1150,7 +1243,7 @@ $('msgOk').onclick = () => $('dMsg').close();
 $('cSave').onclick = () => {
   const name = $('cName').value.trim() || 'My workout', text = $('cText').value;
   if(!parseWorkout(text).length){ msg('No steps found', 'Each line needs a length, such as 10min or 2km.'); return }
-  custom.push([name, text]); store.set('custom', custom); fillSelect();
+  custom.push([name, text, S.sport]); store.set('custom', custom); fillSelect();
   $('wSel').value = String($('wSel')._opts.length - 1); loadWorkout();
 };
 document.addEventListener('keydown', e => {
@@ -1162,7 +1255,7 @@ document.addEventListener('keydown', e => {
 });
 
 setInterval(demoTick, 1000);
-fillSelect(); loadWorkout(); drawRuns();
+showSport(); drawRuns();
 requestAnimationFrame(tick);
 if('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 }
